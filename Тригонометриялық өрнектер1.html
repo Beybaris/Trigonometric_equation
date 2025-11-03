@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="kz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тренажёр — Тригонометриялық Теңдеулер (Синус)</title>
+
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    /* Негізгі стильдер: Кросс-браузерлік қолдауға баса назар аударылады */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Әмбебап шрифттер */
+      background: #f5f7fa;
+      color: #222;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    h1 {
+      color: #2b4d8c;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .task {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      padding: 20px;
+      margin-bottom: 20px;
+      width: 90%;
+      max-width: 700px;
+      transition: all 0.3s ease-in-out;
+    }
+    .task p {
+        line-height: 1.8;
+    }
+
+    /* Жауап нұсқаларының түймелері */
+    .options button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 12px;
+      border: 1px solid #d0d8f0;
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 16px;
+      text-align: left;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .options button:hover:not(:disabled) {
+      background: #eef3ff;
+      border-color: #4a6ee0;
+    }
+    .options button.correct {
+      background: #b3e6b3 !important;
+      border-color: #4CAF50 !important;
+      font-weight: bold;
+    }
+    .options button.wrong {
+      background: #f7b0b0 !important;
+      border-color: #F44336 !important;
+    }
+
+    /* Шешім блогы */
+    .solution {
+      display: none;
+      background: #eef3ff;
+      border-left: 5px solid #4a6ee0;
+      padding: 15px;
+      margin-top: 15px;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    .solution p {
+        margin: 0;
+    }
+
+    /* Жаңа есептер батырмасы */
+    .btn-refresh {
+      margin-top: 20px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 12px;
+      background: #2b4d8c;
+      color: #fff;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: background 0.3s;
+      -webkit-tap-highlight-color: transparent; /* Safari үшін */
+    }
+    .btn-refresh:hover {
+      background: #3a64b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>📐 10-сынып Тренажёры: Синус Теңдеулері</h1>
+
+  <div id="task-container"></div>
+  <button class="btn-refresh" onclick="generateTasks()">🔄 Жаңа 5 есеп жасау</button>
+
+  <script>
+    // 💡 Бұл деректер Gemini Bot-тан алынған JSON-ның имитациясы
+    const allTasksData = [
+      {
+        "id": 1,
+        "question": "Теңдеуді шешіңіз: \\( \\sin x = 1 \\)",
+        "options": ["\\( x = \\pi n, n \\in Z \\)", "\\( x = \\frac{\\pi}{2} + 2\\pi n, n \\in Z \\)", "\\( x = 2\\pi n, n \\in Z \\)", "\\( x = \\frac{3\\pi}{2} + 2\\pi n, n \\in Z \\)"],
+        "answer": 1,
+        "solution": "Дербес жағдай бойынша, \\( \\sin x = 1 \\) болғанда \\( x = \\frac{\\pi}{2} + 2\\pi n \\), мұндағы \\( n \\in Z \\)."
+      },
+      {
+        "id": 2,
+        "question": "Теңдеуді шешіңіз: \\( \\sin x = 0 \\)",
+        "options": ["\\( x = \\frac{\\pi}{2} + 2\\pi n, n \\in Z \\)", "\\( x = \\pi n, n \\in Z \\)", "\\( x = 2\\pi n, n \\in Z \\)", "\\( x = \\frac{\\pi}{2} + \\pi n, n \\in Z \\)"],
+        "answer": 1,
+        "solution": "Дербес жағдай бойынша, \\( \\sin x = 0 \\) болғанда \\( x = \\pi n \\), мұндағы \\( n \\in Z \\)."
+      },
+      {
+        "id": 3,
+        "question": "Теңдеуді шешіңіз: \\( \\sin x = -\\frac{\\sqrt{2}}{2} \\)",
+        "options": ["\\( x = (-1)^n \\frac{\\pi}{4} + \\pi n \\)", "\\( x = \\pm \\frac{\\pi}{4} + 2\\pi n \\)", "\\( x = (-1)^n (-\\frac{\\pi}{4}) + \\pi n \\)", "\\( x = \\frac{\\pi}{4} + 2\\pi n \\)"],
+        "answer": 2,
+        "solution": "Жалпы шешімі: \\( x = (-1)^n \\arcsin \\left(-\\frac{\\sqrt{2}}{2}\\right) + \\pi n \\). Себебі \\( \\arcsin(-a) = -\\arcsin(a) \\), онда \\( x = (-1)^n \\left(-\\frac{\\pi}{4}\\right) + \\pi n \\)."
+      },
+      {
+        "id": 4,
+        "question": "Теңдеудің шешімін табыңыз: \\( \\sin 2x = \\frac{1}{2} \\)",
+        "options": ["\\( x = \\frac{\\pi}{12} + \\pi n; x = \\frac{5\\pi}{12} + \\pi n \\)", "\\( x = \\pm \\frac{\\pi}{12} + 2\\pi n \\)", "\\( x = \\frac{\\pi}{6} + 2\\pi n; x = \\frac{5\\pi}{6} + 2\\pi n \\)", "\\( x = \\frac{\\pi}{3} + \\pi n \\)"],
+        "answer": 0,
+        "solution": "Айнымалыны ауыстыру: \\( 2x = (-1)^n \\arcsin \\frac{1}{2} + \\pi n \\). \\( 2x = (-1)^n \\frac{\\pi}{6} + \\pi n \\). Екіге бөлсек: \\( x = (-1)^n \\frac{\\pi}{12} + \\frac{\\pi n}{2} \\). Бұл шешім екі бөлікке ажыратылады: \\( x = \\frac{\\pi}{12} + \\pi k \\) және \\( x = \\frac{5\\pi}{12} + \\pi k \\)."
+      },
+      {
+        "id": 5,
+        "question": "Теңдеуді шешіңіз: \\( 2\\sin x - 1 = 0 \\)",
+        "options": ["\\( x = \\pm \\frac{\\pi}{6} + 2\\pi n \\)", "\\( x = (-1)^n \\frac{\\pi}{6} + 2\\pi n \\)", "\\( x = (-1)^n \\frac{\\pi}{6} + \\pi n \\)", "\\( x = \\frac{\\pi}{6} + 2\\pi n \\)"],
+        "answer": 2,
+        "solution": "Теңдеуді түрлендіреміз: \\( \\sin x = \\frac{1}{2} \\). Жалпы шешім формуласы: \\( x = (-1)^n \\arcsin \\frac{1}{2} + \\pi n \\), яғни \\( x = (-1)^n \\frac{\\pi}{6} + \\pi n \\)."
+      },
+      {
+        "id": 6,
+        "question": "Теңдеудің \\( [0, \\pi] \\) аралығындағы шешімдерін табыңыз: \\( \\sin x = \\frac{\\sqrt{3}}{2} \\)",
+        "options": ["\\( \\frac{\\pi}{3} \\)", "\\( \\frac{\\pi}{3}, \\frac{2\\pi}{3} \\)", "\\( \\frac{\\pi}{6}, \\frac{5\\pi}{6} \\)", "\\( \\frac{2\\pi}{3} \\)"],
+        "answer": 1,
+        "solution": "Жалпы шешімі: \\( x = (-1)^n \\frac{\\pi}{3} + \\pi n \\). \\( n=0 \\) болғанда: \\( x = \\frac{\\pi}{3} \\). \\( n=1 \\) болғанда: \\( x = -\\frac{\\pi}{3} + \\pi = \\frac{2\\pi}{3} \\). Екі шешім де аралыққа тиесілі."
+      },
+      {
+        "id": 7,
+        "question": "Теңдеуді шешіңіз: \\( \\sin x = -1 \\)",
+        "options": ["\\( x = \\frac{\\pi}{2} + \\pi n \\)", "\\( x = 2\\pi n \\)", "\\( x = \\frac{3\\pi}{2} + 2\\pi n, n \\in Z \\)", "\\( x = \\pi + 2\\pi n \\)"],
+        "answer": 2,
+        "solution": "Дербес жағдай бойынша, \\( \\sin x = -1 \\) болғанда \\( x = -\\frac{\\pi}{2} + 2\\pi n \\) немесе \\( x = \\frac{3\\pi}{2} + 2\\pi n \\), мұндағы \\( n \\in Z \\)."
+      },
+      {
+        "id": 8,
+        "question": "Теңдеуді шешіңіз: \\( \\sin^2 x = 1 \\)",
+        "options": ["\\( x = \\pi n \\)", "\\( x = 2\\pi n \\)", "\\( x = \\frac{\\pi}{2} + \\pi n \\)", "\\( x = \\frac{\\pi}{4} + \\pi n \\)"],
+        "answer": 2,
+        "solution": "Теңдеу \\( \\sin x = 1 \\) немесе \\( \\sin x = -1 \\) дегенді білдіреді. Бұл екі шешім біріктіріліп \\( x = \\frac{\\pi}{2} + \\pi n \\) болады, мұндағы \\( n \\in Z \\)."
+      },
+      {
+        "id": 9,
+        "question": "Теңдеуді шешіңіз: \\( 4 \\sin x - 2 = 0 \\)",
+        "options": ["\\( x = \\pm \\frac{\\pi}{6} + 2\\pi n \\)", "\\( x = (-1)^n \\frac{\\pi}{3} + \\pi n \\)", "\\( x = (-1)^n \\frac{\\pi}{6} + \\pi n \\)", "\\( x = \\frac{\\pi}{6} + \\pi n \\)"],
+        "answer": 2,
+        "solution": "Теңдеуді түрлендіреміз: \\( \\sin x = \\frac{2}{4} \\Rightarrow \\sin x = \\frac{1}{2} \\). Жалпы шешімі: \\( x = (-1)^n \\frac{\\pi}{6} + \\pi n \\)."
+      },
+      {
+        "id": 10,
+        "question": "Теңдеудің шешімі бар ма: \\( \\sin x = 1.5 \\)",
+        "options": ["\\( x = 1.5 \\)", "Шешімі жоқ", "\\( x = \\arcsin(1.5) \\)", "\\( x = \\frac{\\pi}{2} \\)"],
+        "answer": 1,
+        "solution": "Синус функциясының мәндері \\( [-1; 1] \\) аралығында жатады. \\( 1.5 \\) саны бұл аралыққа кірмейді, сондықтан теңдеудің шешімі жоқ."
+      }
+    ];
+
+    // Массивті араластыру функциясы (Fisher-Yates алгоритмі)
+    function shuffleArray(array) {
+      let currentIndex = array.length, randomIndex;
+      while (currentIndex !== 0) {
+        randomIndex = Math.floor(Math.random() * currentIndex);
+        currentIndex--;
+        [array[currentIndex], array[randomIndex]] = [
+          array[randomIndex], array[currentIndex]];
+      }
+      return array;
+    }
+
+    // Есептерді генерациялау және көрсету функциясы
+    function generateTasks() {
+      const container = document.getElementById("task-container");
+      container.innerHTML = "";
+
+      // Деректерді араластырып, алғашқы 5 есепті аламыз
+      const shuffledTasks = shuffleArray([...allTasksData]);
+      const tasksToShow = shuffledTasks.slice(0, 5);
+
+      tasksToShow.forEach((task, index) => {
+        const div = document.createElement("div");
+        div.className = "task";
+        div.innerHTML = `
+          <p><b>${index + 1}.</b> ${task.question}</p>
+          <div class="options" data-correct-index="${task.answer}">
+            ${task.options.map((opt, i) =>
+                `<button onclick="checkAnswer(this, ${i}, ${task.answer})">${opt}</button>`
+            ).join('')}
+          </div>
+          <div class="solution">
+            <p><b>Шешімі:</b> ${task.solution}</p>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+
+      // MathJax-қа формуларды өңдеуді сұраймыз
+      if (typeof MathJax !== 'undefined') {
+          MathJax.typesetPromise([container]);
+      }
+    }
+
+    // Жауапты тексеру функциясы
+    function checkAnswer(button, selectedIndex, correctIndex) {
+      const parent = button.parentElement;
+      const buttons = parent.querySelectorAll("button");
+
+      buttons.forEach(btn => btn.disabled = true);
+
+      if (selectedIndex === correctIndex) {
+        button.classList.add("correct");
+      } else {
+        button.classList.add("wrong");
+        buttons[correctIndex].classList.add("correct");
+      }
+
+      const sol = parent.nextElementSibling;
+      sol.style.display = "block";
+
+      if (typeof MathJax !== 'undefined') {
+          MathJax.typesetPromise([sol]);
+      }
+    }
+
+    // ⭐️ Енгізілген өзгеріс: Бет жүктелгенде (DOMContentLoaded-ті күтпей) дереу есептерді генерациялау.
+    // Бұл локальді файлдарды ашқандағы (әсіресе iOS Safari-дегі) мәселелерді шешуге көмектеседі.
+    generateTasks();
+  </script>
+</body>
+</html>
